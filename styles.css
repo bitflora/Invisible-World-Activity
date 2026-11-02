@@ -72,7 +72,7 @@ select:disabled, input:disabled { background: #eee; }
 .score { margin: 0 0 0.5rem; font-size: 1.05rem; }
 .score strong { font-size: 1.4rem; color: var(--accent); }
 
-#graph { width: 100%; height: auto; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+#graph { width: 100%; height: auto; display: block; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 #graph .plot-bg { fill: #fff; cursor: crosshair; }
 #graph .gridline { stroke: #e3dfe1; stroke-width: 1; }
 #graph .axis { stroke: var(--ink); stroke-width: 1.5; }
@@ -87,7 +87,7 @@ select:disabled, input:disabled { background: #eee; }
 #graph .curve--demand { stroke: var(--demand); stroke-dasharray: 9 4; }
 #graph .curve--student { stroke-width: 2; stroke-dasharray: 2 4; opacity: 0.9; }
 #graph .draft { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 3; pointer-events: none; }
-#graph .handle { cursor: grab; }
+#graph .handle { cursor: grab; touch-action: none; }
 #graph .handle__hit { fill: transparent; }
 #graph .handle__dot { fill: var(--accent); stroke: #fff; stroke-width: 1.5; }
 #graph .handle__num { font-size: 8.5px; fill: #fff; font-weight: 700; pointer-events: none; }
@@ -156,4 +156,71 @@ footer p { margin: 0.4rem 0; }
   .skip-link, .btn, #graph-help { display: none; }
   :root, body { background: #fff; }
   .play { grid-template-columns: 1fr; }
+}
+
+/* Quiet default workspace; secondary tools require an explicit expansion. */
+h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin-bottom: 0.4rem; }
+.intro { max-width: 55rem; margin-bottom: 0.75rem; }
+.workspace-settings { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 1rem; align-items: start; }
+.workspace-settings > details { margin: 0; border: 1px solid var(--rule); border-radius: 5px; background: #fff; padding: 0.3rem 0.75rem; }
+.workspace-settings summary, .tool > summary, #numeric-entry > summary { min-height: 44px; }
+.setup__row { margin: 0.5rem 0; }
+.play { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 1rem; }
+.panel { padding: 1rem; }
+.graph-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
+.graph-heading h2, .score { margin: 0; }
+.score { font-size: 0.9rem; white-space: nowrap; }
+.score strong { font-size: 1.1rem; }
+#progress-copy { margin: 0.25rem 0; }
+#graph { max-height: 25rem; }
+.legend { margin-bottom: 0; }
+#observe { width: 100%; }
+#observe-note { min-height: 0; }
+#baseline-diff { margin-bottom: 0; }
+.notebook h2 { margin-bottom: 0.4rem; }
+#log { font-size: 0.9rem; }
+#log details { position: relative; }
+#log details[open] { min-width: 12rem; max-width: 22rem; white-space: normal; }
+#log details ul { padding-left: 1.2rem; margin-block: 0.4rem; }
+#log details p { margin-block: 0.4rem; overflow-wrap: anywhere; }
+#log .btn, #log summary { min-height: 44px; }
+.secondary-tools { display: grid; gap: 0.6rem; }
+.tool { min-width: 0; border: 1px solid var(--rule); background: #fff; border-radius: 6px; }
+.tool > summary { padding: 0.5rem 1rem; gap: 0.5rem; flex-wrap: wrap; }
+details > summary::before { content: '+'; color: var(--accent); margin-right: 0.6rem; }
+details[open] > summary::before { content: '−'; }
+.tool-content { padding: 0 1rem 1rem; }
+.tool-content > p:first-child { margin-top: 0; }
+#numeric-entry { margin-top: 0.75rem; }
+textarea { display: block; width: 100%; font: inherit; color: var(--ink); padding: 0.6rem; border: 1px solid #767676; border-radius: 5px; resize: vertical; }
+input[aria-invalid="true"] { border: 2px solid var(--bad); }
+#curve-feedback:empty, #found:empty { display: none; }
+.compare-controls, .prediction-fields { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
+.compare-controls label, .prediction-fields label { display: flex; flex-direction: column; gap: 0.25rem; }
+.compare-controls > span { padding-bottom: 0.5rem; }
+.delta-grid { display: flex; flex-wrap: wrap; gap: 1rem; }
+.delta-grid dd { margin-left: 0; font-weight: 600; }
+.baseline-tools { margin-bottom: 0.75rem; }
+.baseline-tools .actions { margin-top: 0.3rem; }
+.prediction-fields { margin-bottom: 0.75rem; }
+.comparison-explanation, .role-reveal { border-left: 3px solid var(--accent); padding: 0.6rem; background: #f5eef0; }
+#results textarea { margin-bottom: 0.5rem; }
+.is-complete #observe-panel, .is-complete #curve-panel, .is-complete #prediction-tool { display: none; }
+#results[hidden] { display: none; }
+@media (max-width: 900px) {
+  .play { grid-template-columns: 1fr; }
+  .panel-stack { order: -1; }
+  #graph { max-height: 28rem; }
+}
+@media (max-width: 480px) {
+  .workspace-settings { grid-template-columns: 1fr; }
+  .panel { padding: 0.85rem; }
+  .graph-heading { flex-wrap: wrap; }
+  .tool-content { padding-inline: 0.75rem; }
+  .tool > summary { padding-inline: 0.75rem; }
+}
+@media print {
+  .workspace-settings, .secondary-tools, #observe-panel { display: none; }
+  .table-wrap { overflow: visible; }
+  #log th, #log td { white-space: normal; }
 }

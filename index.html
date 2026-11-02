@@ -22,146 +22,134 @@
   </header>
 
   <main id="main" tabindex="-1">
-    <p class="eyebrow">Friedman Economic Games · Proposal 5</p>
+    <noscript><p>This activity needs JavaScript to record market observations.</p></noscript>
     <h1>The Invisible World</h1>
-    <p class="intro">In the real world you never see a supply curve or a demand curve, only the price and quantity where they cross. Change the conditions, watch where the market lands, and work out both hidden curves.</p>
-
-    <details class="howto" open>
-      <summary>How to play</summary>
-      <ol>
-        <li>Point <strong>A</strong> shows the market price and quantity under the starting conditions. The curves that produced it are invisible.</li>
-        <li>Change any of the three conditions and choose <strong>Observe</strong> to see where the market lands next. Each observation after A costs 5 points; you may take up to 12.</li>
-        <li>When you think you know a curve, choose Supply or Demand, pick the observation whose conditions it applies to, and give the line: through two observations, by typing two endpoints, or by clicking two spots on the graph.</li>
-        <li>A wrong curve costs 10 points. Find both curves to keep your full score; finding only one halves it.</li>
-        <li>When you finish, the replay reveals the true curves behind every point.</li>
-      </ol>
-      <details class="hint">
-        <summary>Hint</summary>
-        <p>Every observed point sits on both curves at once. If you change something that moves only supply, demand stays put, so the new point and the old one lie on the same demand curve. Which condition can you trust to move only one curve? Is the third one safe to assume? Moving a slider several steps at once makes a bigger, easier-to-read jump.</p>
+    <p class="intro">Change a market condition, observe the result, and uncover the hidden supply and demand curves.</p>
+    <div class="workspace-settings">
+      <details class="howto">
+        <summary>How to play &amp; scoring</summary>
+        <ol>
+          <li>A is the starting market equilibrium. Change a slider and choose <strong>Observe</strong> to record another point.</li>
+          <li>Hold conditions fixed deliberately. Restore any observation's conditions to start a different experiment.</li>
+          <li>Expand <strong>Identify a curve</strong> when ready. Choose supply or demand, the observation whose conditions it describes, and two points for your line.</li>
+          <li>You start with 100 points: each extra observation costs 5 and each wrong curve costs 10. You can record 12 observations. The score never falls below zero.</li>
+          <li>Find both curves for your full score, one for half, or finish to see the explanation.</li>
+        </ol>
+        <p class="small">This model uses straight, parallel-shifting curves. One condition shifts supply only, another demand only, and the third may shift either, both, or neither. Its role changes between worlds.</p>
+        <details class="hint"><summary>Hint</summary><p>A supply shift traces the unchanged demand curve; a demand shift traces the unchanged supply curve. Test the third condition rather than assuming its role.</p></details>
       </details>
-    </details>
-
-    <section class="setup" aria-labelledby="setup-heading">
-      <h2 id="setup-heading" class="visually-hidden">World</h2>
-      <div class="setup__row">
-        <label for="commodity">Market</label>
-        <select id="commodity"></select>
-        <span class="setup__code">World code <strong id="scenario-code"></strong></span>
-        <a id="share-link" href="#">Link to this world</a>
-        <button type="button" id="new-world" class="btn btn--quiet">New world</button>
-      </div>
-    </section>
-
-    <section class="panel" id="results" aria-labelledby="results-heading" hidden>
-      <h2 id="results-heading" tabindex="-1">Results and replay</h2>
-      <p class="final" id="final-score"></p>
-      <p id="breakdown"></p>
-      <p id="role-reveal"></p>
-      <div class="replay">
-        <h3 id="replay-heading">Replay</h3>
-        <div class="replay__nav">
-          <button type="button" id="prev" class="btn btn--quiet">Previous</button>
-          <button type="button" id="next" class="btn btn--quiet">Next</button>
-        </div>
-        <p id="replay-text"></p>
-        <p id="replay-groups"></p>
-      </div>
-      <button type="button" id="play-again" class="btn btn--primary">Play a new world</button>
-    </section>
-
+      <details class="world-settings">
+        <summary>World settings</summary>
+        <section class="setup" aria-label="World">
+          <div class="setup__row">
+            <label for="commodity">Market</label><select id="commodity"></select>
+            <span class="setup__code">World code <strong id="scenario-code"></strong></span>
+            <a id="share-link" href="#" target="_blank" rel="noopener">Link to this world (new tab)</a>
+            <button type="button" id="new-world" class="btn btn--quiet">New world</button>
+          </div>
+        </section>
+      </details>
+    </div>
     <div class="play">
       <section class="panel panel--graph" aria-labelledby="graph-heading">
-        <h2 id="graph-heading">Market observations</h2>
-        <p class="score" aria-live="off">Score: <strong id="score">100</strong> <span id="score-note" class="muted"></span></p>
+        <div class="graph-heading"><h2 id="graph-heading">Market observations</h2><p class="score">Score: <strong id="score">100</strong></p></div>
+        <p id="progress-copy" class="muted small"></p>
+        <span id="score-note" class="visually-hidden"></span>
         <svg id="graph" viewBox="0 0 364 352" role="img" aria-labelledby="graph-title graph-desc">
-          <title id="graph-title">Price against quantity</title>
-          <desc id="graph-desc"></desc>
+          <title id="graph-title">Price against quantity</title><desc id="graph-desc"></desc>
         </svg>
         <ul class="legend" id="legend"></ul>
-        <p class="muted small" id="graph-help">Click two spots on the graph to place a line's endpoints; clicks near a point snap onto it. You can also drag an endpoint.</p>
       </section>
-
       <div class="panel-stack">
         <section class="panel" id="observe-panel" aria-labelledby="observe-heading">
-          <h2 id="observe-heading">Change conditions</h2>
-          <fieldset id="conditions" class="conditions">
-            <legend class="visually-hidden">Market conditions</legend>
-            <div id="condition-list"></div>
-          </fieldset>
+          <h2 id="observe-heading">Try an experiment</h2>
+          <fieldset id="conditions" class="conditions"><legend class="visually-hidden">Market conditions</legend><div id="condition-list"></div></fieldset>
           <button type="button" id="observe" class="btn btn--primary">Observe point B</button>
           <p id="observe-note" class="note"></p>
+          <p id="baseline-diff" class="muted small" role="status"></p>
         </section>
-
-        <section class="panel" id="curve-panel" aria-labelledby="curve-heading">
-          <h2 id="curve-heading">Identify a curve</h2>
-          <form id="curve-form" novalidate>
-            <fieldset class="kind">
-              <legend>Curve</legend>
-              <label class="choice"><input type="radio" name="kind" value="supply" checked> Supply</label>
-              <label class="choice"><input type="radio" name="kind" value="demand"> Demand</label>
-            </fieldset>
-            <div class="field">
-              <label for="attach">Applies under the conditions of observation</label>
-              <select id="attach"></select>
-            </div>
-            <fieldset class="line-entry">
-              <legend>Line</legend>
-              <div class="thru">
-                <span id="thru-label">Through observations</span>
-                <select id="thru-1" aria-labelledby="thru-label thru-1-label"><option value="">—</option></select>
-                <span id="thru-1-label" class="visually-hidden">first point</span>
-                <span aria-hidden="true">and</span>
-                <select id="thru-2" aria-labelledby="thru-label thru-2-label"><option value="">—</option></select>
-                <span id="thru-2-label" class="visually-hidden">second point</span>
-                <button type="button" id="thru-apply" class="btn btn--quiet">Draw</button>
-              </div>
-              <p class="muted small">or set the endpoints:</p>
-              <div class="endpoints">
-                <div class="endpoint">
-                  <span class="endpoint__name">Endpoint 1</span>
-                  <label><span class="visually-hidden">Endpoint 1 </span><span class="q-label">Quantity</span> <input type="number" id="q1" inputmode="decimal"></label>
-                  <label><span class="visually-hidden">Endpoint 1 </span><span class="p-label">Price</span> <input type="number" id="p1" inputmode="decimal"></label>
-                </div>
-                <div class="endpoint">
-                  <span class="endpoint__name">Endpoint 2</span>
-                  <label><span class="visually-hidden">Endpoint 2 </span><span class="q-label">Quantity</span> <input type="number" id="q2" inputmode="decimal"></label>
-                  <label><span class="visually-hidden">Endpoint 2 </span><span class="p-label">Price</span> <input type="number" id="p2" inputmode="decimal"></label>
-                </div>
-              </div>
-            </fieldset>
-            <div class="actions">
-              <button type="submit" id="check" class="btn btn--primary">Check curve</button>
-              <button type="button" id="clear-line" class="btn btn--quiet">Clear line</button>
-            </div>
-            <p id="curve-feedback" class="note"></p>
-          </form>
-          <p class="found" id="found"></p>
-          <button type="button" id="finish" class="btn btn--quiet">Finish</button>
+        <section class="panel" id="results" aria-labelledby="results-heading" hidden>
+          <h2 id="results-heading" tabindex="-1">Results and replay</h2>
+          <p class="final" id="final-score"></p><p id="breakdown"></p><p id="role-reveal" class="role-reveal"></p>
+          <div class="replay">
+            <h3 id="replay-heading">Replay</h3>
+            <div class="replay__nav"><button type="button" id="prev" class="btn btn--quiet">Previous</button><button type="button" id="next" class="btn btn--quiet">Next</button></div>
+            <p id="replay-text"></p><p id="replay-groups"></p>
+          </div>
+          <p id="prediction-review" class="muted small"></p>
+          <label for="reflection"><strong>Explain your evidence</strong></label>
+          <p id="reflection-prompt" class="small">Which observations isolate a curve, what stayed fixed, and what did you learn about the third condition?</p>
+          <textarea id="reflection" rows="3" maxlength="2000" aria-describedby="reflection-prompt reflection-note"></textarea>
+          <p id="reflection-note" class="muted small">Download your notebook below to keep this reflection. Reloading starts over.</p>
+          <button type="button" id="play-again" class="btn btn--primary">Play a new world</button>
         </section>
       </div>
     </div>
-
-
-    <section class="panel" aria-labelledby="log-heading">
-      <h2 id="log-heading">Observation list</h2>
-      <div class="table-wrap">
-        <table id="log">
-          <thead><tr id="log-head"></tr></thead>
-          <tbody></tbody>
-        </table>
+    <section class="panel notebook" aria-labelledby="log-heading">
+      <h2 id="log-heading">Your observations</h2>
+      <div class="table-wrap" role="region" aria-labelledby="log-heading" tabindex="0">
+        <table id="log"><caption class="visually-hidden">Recorded price, quantity, conditions, and experiment notes</caption><thead><tr id="log-head"></tr></thead><tbody></tbody></table>
       </div>
     </section>
-
+    <div class="secondary-tools" aria-label="Optional tools">
+      <details class="tool" id="curve-panel">
+        <summary id="curve-summary">Identify a curve</summary>
+        <div class="tool-content">
+          <p class="small">Give a line, then test it under one observation's conditions.</p>
+          <form id="curve-form" novalidate>
+            <fieldset class="kind"><legend>Curve</legend><label class="choice"><input type="radio" name="kind" value="supply" checked> Supply</label><label class="choice"><input type="radio" name="kind" value="demand"> Demand</label></fieldset>
+            <div class="field"><label for="attach">Applies under observation</label><select id="attach"></select></div>
+            <fieldset class="line-entry">
+              <legend>Your line</legend>
+              <div class="thru"><span id="thru-label">Through observations</span><select id="thru-1" aria-labelledby="thru-label thru-1-label"><option value="">—</option></select><span id="thru-1-label" class="visually-hidden">first point</span><span aria-hidden="true">and</span><select id="thru-2" aria-labelledby="thru-label thru-2-label"><option value="">—</option></select><span id="thru-2-label" class="visually-hidden">second point</span><button type="button" id="thru-apply" class="btn btn--quiet">Draw</button></div>
+              <details id="numeric-entry">
+                <summary id="numeric-summary">Enter endpoints numerically</summary>
+                <p class="muted small" id="endpoint-units"></p>
+                <div class="endpoints">
+                  <div class="endpoint"><span class="endpoint__name">Endpoint 1</span><label><span class="visually-hidden">Endpoint 1 </span><span class="q-label">Quantity</span><input type="number" id="q1" inputmode="decimal"></label><label><span class="visually-hidden">Endpoint 1 </span><span class="p-label">Price</span><input type="number" id="p1" inputmode="decimal"></label></div>
+                  <div class="endpoint"><span class="endpoint__name">Endpoint 2</span><label><span class="visually-hidden">Endpoint 2 </span><span class="q-label">Quantity</span><input type="number" id="q2" inputmode="decimal"></label><label><span class="visually-hidden">Endpoint 2 </span><span class="p-label">Price</span><input type="number" id="p2" inputmode="decimal"></label></div>
+                </div>
+              </details>
+              <p class="muted small" id="graph-help">Or click or tap two spots on the graph; nearby observations snap into place. Drag an endpoint to adjust it. Swipe the plot to scroll.</p>
+            </fieldset>
+            <div class="actions"><button type="submit" id="check" class="btn btn--primary">Check curve</button><button type="button" id="clear-line" class="btn btn--quiet">Clear line</button></div>
+            <p id="curve-feedback" class="note" role="status"></p>
+          </form>
+          <p class="found" id="found"></p>
+          <button type="button" id="finish" class="btn btn--quiet">Finish and explain</button>
+        </div>
+      </details>
+      <details class="tool" id="comparison-tool">
+        <summary>Compare two observations</summary>
+        <section class="tool-content comparison" aria-label="Compare the evidence">
+          <div class="compare-controls"><label>First point<select id="compare-first"></select></label><span aria-hidden="true">→</span><label>Second point<select id="compare-second"></select></label><button type="button" id="compare-draw" class="btn btn--small">Draw this pair</button></div>
+          <p id="comparison-summary" class="small" role="status"></p><dl id="comparison-deltas" class="delta-grid"></dl><ul id="comparison-changes" class="small"></ul><p id="comparison-explanation" class="comparison-explanation" hidden></p>
+        </section>
+      </details>
+      <details class="tool prediction" id="prediction-tool">
+        <summary>Make a prediction <span class="muted">(optional)</span></summary>
+        <div class="tool-content">
+          <p class="small">Choose the baseline for your next experiment. Predictions are unscored.</p>
+          <div class="baseline-tools"><label for="baseline">Compare with observation</label><div class="actions"><select id="baseline"></select><button type="button" id="restore-baseline" class="btn btn--small">Restore its conditions</button></div></div>
+          <div class="prediction-fields"><label>Price<select id="predict-price"><option value="">No prediction</option><option value="up">Rise</option><option value="down">Fall</option><option value="same">Stay the same</option></select></label><label>Quantity<select id="predict-quantity"><option value="">No prediction</option><option value="up">Rise</option><option value="down">Fall</option><option value="same">Stay the same</option></select></label></div>
+          <label for="experiment-reason">Why? (optional)</label><textarea id="experiment-reason" rows="2" maxlength="500"></textarea>
+        </div>
+      </details>
+      <details class="tool" id="export-tool">
+        <summary>Download your notebook</summary>
+        <div class="tool-content"><p class="small">Keep a CSV of your observations, predictions, and completed reflection. Nothing is saved automatically.</p><button type="button" id="export-csv" class="btn btn--quiet">Download CSV</button></div>
+      </details>
+    </div>
     <p id="status" class="visually-hidden" role="status" aria-live="polite"></p>
   </main>
-
   <footer>
-    <p>Economic concepts: David Friedman (<a href="http://daviddfriedman.com/Living_Paper/Program_Descriptions/program_descriptions.htm">original program description</a>). Development: Eric McKee.</p>
+    <p>Economic concepts: David Friedman (<a href="http://daviddfriedman.com/Living_Paper/Program_Descriptions/program_descriptions.htm">original program description</a>). Development: Eric McKee. Review fixes and workbench proposal: <a href="https://github.com/JfowlerSIAI">JfowlerSIAI</a>.</p>
     <p>Paul and Virginia Engler College of Business · West Texas A&amp;M University</p>
   </footer>
 
   <script src="js/model.js"></script>
   <script src="js/graph.js"></script>
+  <script src="js/lab.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

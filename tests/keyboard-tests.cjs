@@ -1,0 +1,58 @@
+/* Keyboard-only playthrough of the expandable development workspace. */
+'use strict';
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require('playwright');
+const IW = require('../js/model.js');
+let checks = 0;
+function ok(value, message) { assert.ok(value, message); checks++; }
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    const url = process.env.ACTIVITY_URL || pathToFileURL(path.join(__dirname, '../index.html')).href;
+    await page.goto(url + '?good=wool&seed=CLASS1');
+    async function tabTo(id) {
+      for (let n = 0; n < 100; n++) {
+        if (await page.evaluate(() => document.activeElement.id) === id) return;
+        await page.keyboard.press('Tab');
+      }
+      throw Error('Cannot reach ' + id + ' by keyboard');
+    }
+    await page.keyboard.press('Tab');
+    ok(await page.locator('.skip-link').evaluate(el => el === document.activeElement), 'skip link is first');
+    await page.keyboard.press('Enter');
+    await tabTo('var-0');
+    ok(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle !== 'none'), 'visible slider focus');
+    const world = IW.createWorld('wool', 'CLASS1');
+    await page.keyboard.press(world.initial[0] === 4 ? 'Home' : 'End');
+    await tabTo('observe'); await page.keyboard.press('Enter');
+    ok(await page.locator('#log tbody tr').count() === 2, 'keyboard experiment recorded');
+    await tabTo('log-action-0'); await page.keyboard.press('Enter');
+    ok(await page.locator('#var-0').inputValue() === String(world.initial[0]), 'keyboard baseline restoration');
+    ok(await page.locator('#log-action-0').evaluate(el => el === document.activeElement), 'restore retains focus');
+    await tabTo('var-1'); await page.keyboard.press(world.initial[1] === 4 ? 'Home' : 'End');
+    await tabTo('observe'); await page.keyboard.press('Enter');
+    await tabTo('curve-summary'); await page.keyboard.press('Enter');
+    ok(await page.locator('#curve-panel').evaluate(el => el.open), 'keyboard expands identification');
+    // Supply through A and C. The default attachment is A and the default kind is supply.
+    await tabTo('thru-1'); await page.keyboard.press('Home'); await page.keyboard.press('ArrowDown');
+    await tabTo('thru-2'); await page.keyboard.press('End');
+    await tabTo('thru-apply'); await page.keyboard.press('Enter');
+    await tabTo('check'); await page.keyboard.press('Enter');
+    ok((await page.locator('#found').innerText()).includes('Supply found'), 'supply identified by keyboard');
+    // The remaining demand kind is selected automatically. Draw A–B.
+    await tabTo('thru-2'); await page.keyboard.press('Home');
+    await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown');
+    await tabTo('thru-apply'); await page.keyboard.press('Enter');
+    await tabTo('check'); await page.keyboard.press('Enter');
+    ok(await page.locator('#results').isVisible(), 'keyboard-only game completes');
+    ok(await page.locator('#score').innerText() === '90', 'keyboard score remains 90');
+    ok(await page.locator('#results-heading').evaluate(el => el === document.activeElement), 'completion focuses results');
+    await tabTo('play-again'); await page.keyboard.press('Enter');
+    ok(await page.locator('#var-0').evaluate(el => el === document.activeElement), 'restart focuses visible controls');
+    ok(await page.locator('details[open]').count() === 0, 'restart closes optional tools');
+    console.log(checks + ' keyboard checks passed');
+  } finally { await browser.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });
